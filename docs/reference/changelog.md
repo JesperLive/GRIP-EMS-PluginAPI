@@ -24,6 +24,16 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
+## EMS 2.4.22 - Unreleased
+
+### Added
+
+- **[`API:GetSequenceInfo(name)`](../api/data.md#apigetsequenceinfoname)** returns `keybinds`, a fresh array of every key bound to the sequence, as a sequence can now hold more than one. The active loadout's keys come first, then the spec's, each group sorted. The array is empty when no key is bound. `keybind` stays, and is its first entry.
+
+### Changed
+
+- **`API_VERSION` is now `5`.** `RequireVersion(5)` is the gate for `keybinds`. No existing call changed.
+
 ## EMS 2.4.21 - 2026-10-17
 
 ### Changed

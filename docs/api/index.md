@@ -25,7 +25,7 @@ Read accessors return the value directly, or `nil` when there's nothing to retur
 
 | Member | Returns |
 |---|---|
-| `API.API_VERSION` | integer contract version (currently `4`) |
+| `API.API_VERSION` | integer contract version (currently `5`) |
 | `API.EMS_VERSION` | running EMS version string |
 | `API:RequireVersion(n)` | `true`, or `false` + reason |
 | `API:GetCapabilities()` | fresh array of capability ids |
