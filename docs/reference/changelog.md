@@ -24,7 +24,7 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
-## EMS 2.4.22 - Unreleased
+## EMS 2.4.22 - 2026-11-01
 
 ### Added
 
