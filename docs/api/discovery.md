@@ -4,7 +4,7 @@ The handshake. Call these before anything else so your plugin fails clearly agai
 
 ## `API.API_VERSION`
 
-An integer, the contract version of the API surface. It goes up when the surface gains something worth gating on — v2 added the plugin handle, reversibility, panel mounting, views, and the authoring tier; v3 added the action-bar surface: per-step spell data, the sequence's own action-bar macro, and plugin `/gems` subcommands; v4 adds `API:GetActiveSequence` and gives authored-step reads their own `authoredsteps` capability id; v5 adds the `keybinds` field of `API:GetSequenceInfo`, every key bound to a sequence. A v1 plugin keeps working unchanged on a v5 build; the bump is what lets a newer plugin detect the surface it needs. Compare against it through `RequireVersion` rather than reading it directly.
+An integer, the contract version of the API surface. It goes up when the surface gains something worth gating on: v2 added the plugin handle, reversibility, panel mounting, views, and the authoring tier; v3 added the action-bar surface: per-step spell data, the sequence's own action-bar macro, and plugin `/gems` subcommands; v4 adds `API:GetActiveSequence` and gives authored-step reads their own `authoredsteps` capability id; v5 adds the `keybinds` field of `API:GetSequenceInfo`, every key bound to a sequence. A v1 plugin keeps working unchanged on a v5 build; the bump is what lets a newer plugin detect the surface it needs. Compare against it through `RequireVersion` rather than reading it directly.
 
 Current value: `5`.
 
@@ -20,7 +20,7 @@ Reading a key the API does not have returns `nil` rather than raising, so the ch
 
 ## `API.EMS_VERSION`
 
-A string, the running EMS version (for example `"2.4.0"`). Read once at load. Useful for logging and bug reports; don't gate features on it — gate on `API_VERSION`, which tracks the API, not the addon release, and presence-check any method that landed mid-version.
+A string, the running EMS version (for example `"2.4.22"`). Read once at load. Useful for logging and bug reports; don't gate features on it — gate on `API_VERSION`, which tracks the API, not the addon release, and presence-check any method that landed mid-version.
 
 ## `API:RequireVersion(n)`
 
