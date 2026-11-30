@@ -15,7 +15,7 @@ Returns an array of summaries for the active sequences, sorted by name. Each ent
 | Field | Type | Meaning |
 |---|---|---|
 | `name` | string | sequence name |
-| `stepCount` | number | how many steps the button actually cycles through -- the *execution* count. Equals `#GetSequenceSteps(name)`, and is the correct denominator for `currentStep`. |
+| `stepCount` | number | how many steps the button actually cycles through -- the *execution* count. Equals `#GetSequenceSteps(name)` outside hold mode, and is the correct denominator for `currentStep`. |
 | `currentStep` | number | step the sequence is currently on (1 when idle) |
 | `stepFunction` | string | active version's step-function id (e.g. `"Sequential"`) |
 
@@ -101,7 +101,7 @@ Returns an array of the active version's steps, or `nil` when no sequence by tha
 | `spellName` | string \| nil | the spell name, when one resolves |
 | `icon` | number \| nil | the spell's icon texture id, for a button face |
 
-This is the per-step view an action-bar plugin draws chrome from. Pair it with the `SEQUENCE_STEP_ADVANCED` event, which hands your handler `(seqName, step, numSteps)`, to know which entry is live, then call `C_Spell.GetSpellCooldown` yourself for the swipe and glow. EMS resolves the ids through the same path the engine compiles from, so they match what the sequence actually casts. The [action-bar plugin guide](../guides/action-bar-plugin.md) walks through the whole flow.
+This is the per-step view an action-bar plugin draws chrome from. Pair it with the `SEQUENCE_STEP_ADVANCED` event, which hands your handler `(seqName, step, numSteps)`, to know which entry is live, then call `C_Spell.GetSpellCooldown` yourself for the swipe and glow. EMS resolves the ids through the same path the engine compiles from, so they match what the sequence actually casts. From EMS 2.4.25 (`API_VERSION` 6), while hold mode is active for the sequence this returns the steps unexpanded, the array the hold button cycles, so the `step` that event hands you still indexes it. The [action-bar plugin guide](../guides/action-bar-plugin.md) walks through the whole flow.
 
 ## `API:GetAuthoredSteps(name)`
 
@@ -145,6 +145,26 @@ Returns the active version's steps in **authored base order** — the order the 
 This is the **authored** domain, and it is deliberately kept distinct from the **execution** domain `GetSequenceSteps` returns. Its indices do **not** line up with `currentStep` or the step index `SEQUENCE_STEP_ADVANCED` hands your handler — those live in the execution domain, where the step function has already expanded the array. Use `GetSequenceSteps` when you need to track the live step; use this when you want the base order the user built.
 
 Two limits keep this a flat *base order* rather than the action tree: a Loop is unrolled — a Loop with repeat 3 contributes its children three times — and an IF branch is flattened. The version's own repeat count is **not** applied, and interleave copies are suppressed, so a plugin reading per-spell frequency sees each authored spell once instead of the interleave-inflated count `GetSequenceInfo`'s `activeStepCount` carries.
+
+## `API:GetTempoInfo(name)`
+
+```lua
+local tempo = API:GetTempoInfo("My Rotation")
+if tempo then
+    print(tempo.recommendedMs .. " ms", tempo.confidence, tempo.complexity, tempo.mismatch)
+end
+```
+
+Returns the tempo advice EMS holds for one sequence in the current spec, or `nil` when no sequence by that name is active or EMS has no tempo data for it yet. Every field is a scalar:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `recommendedMs` | number | the recommended click rate, in milliseconds between presses |
+| `confidence` | string | how far to trust it: `"Calibrated"` once your own presses have tuned it, `"Precise"` when every spell classified, `"Estimated"` when one did not, `"Unknown"` on a record that says neither |
+| `complexity` | string \| nil | the classification of the sequence's spells as one rating: `"RELAXED"`, `"STANDARD"`, `"DEMANDING"` or `"INTENSE"` |
+| `mismatch` | string | `"slow"` or `"fast"` after a `TEMPO_MISMATCH_SLOW` or `TEMPO_MISMATCH_FAST` for this sequence, back to `"none"` once the press rate is in range again. Those two events fire only while the player has tempo alerts on, so with alerts off this stays `"none"` |
+
+Capability `tempo`, from EMS 2.4.25 (`API_VERSION` 6). Read it again from a `TEMPO_RECOMMENDATION_UPDATED`, `TEMPO_MISMATCH_SLOW` or `TEMPO_MISMATCH_FAST` handler; each one hands you the sequence's name.
 
 ## `API:GetSequenceMacroIndex(name)`
 

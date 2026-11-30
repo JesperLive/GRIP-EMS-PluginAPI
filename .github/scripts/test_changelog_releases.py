@@ -118,11 +118,51 @@ class BodyRewriting(unittest.TestCase):
             json.dumps({"content": section["body"]})
 
 
+UNRELEASED_ABOVE_DATED = """# API changelog
+
+## EMS 2.4.25 - Unreleased
+
+### Added
+
+- GetTempoInfo.
+
+## EMS 2.4.24 - 2026-11-20
+
+### Added
+
+- Something that shipped.
+"""
+
+
+class UnreleasedSections(unittest.TestCase):
+    def test_ur1_an_unreleased_section_is_no_release(self):
+        found = changelog_releases.parse_changelog(UNRELEASED_ABOVE_DATED)
+        self.assertEqual([s["tag"] for s in found], ["v2.4.24"])
+        self.assertNotIn("GetTempoInfo", found[0]["body"])
+
+    def test_ur1_any_case_of_unreleased_is_skipped(self):
+        for word in ("unreleased", "UNRELEASED", "UnReleased"):
+            text = UNRELEASED_ABOVE_DATED.replace("Unreleased", word)
+            found = changelog_releases.parse_changelog(text)
+            self.assertEqual([s["tag"] for s in found], ["v2.4.24"], word)
+
+    def test_ur2_a_dated_section_yields_its_release(self):
+        found = changelog_releases.parse_changelog(UNRELEASED_ABOVE_DATED)
+        self.assertEqual(found[0]["name"], "EMS 2.4.24 (2026-11-20)")
+        self.assertIn("Something that shipped.", found[0]["body"])
+
+    def test_ur3_an_undated_section_behaves_as_before(self):
+        found = changelog_releases.parse_changelog("## EMS 2.4.25\n\n- Undated.\n")
+        self.assertEqual([s["tag"] for s in found], ["v2.4.25"])
+        self.assertEqual(found[0]["name"], "EMS 2.4.25")
+        self.assertEqual(found[0]["body"], "- Undated.")
+
+
 class PendingSelection(unittest.TestCase):
     def test_pending_skips_versions_that_already_have_a_release(self):
         kept = [s for s in sections() if _floor(s["version"]) >= _floor("2.3.8")]
         with mock.patch.object(
-            announce_pending, "release_exists", side_effect=lambda tag, repo: tag == "v2.3.15"
+            announce_pending, "release_exists", side_effect=lambda tag, *_: tag == "v2.3.15"
         ):
             pending = [s for s in kept if not announce_pending.release_exists(s["tag"], "r")]
         self.assertEqual([s["tag"] for s in pending], ["v2.4.0"])

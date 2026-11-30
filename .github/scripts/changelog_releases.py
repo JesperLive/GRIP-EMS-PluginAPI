@@ -49,6 +49,11 @@ REL_LINK_RE = re.compile(r"\]\(\.\./([A-Za-z0-9_\-/]+)\.md(#[A-Za-z0-9_\-]*)?\)"
 ADMONITION_RE = re.compile(r'^(\s*)[!?]{3}\s+\w+(?:\s+"([^"]*)")?\s*$')
 
 
+def is_unreleased(date):
+    """True when a section's date group reads Unreleased, in any case."""
+    return bool(date) and date.strip().lower() == "unreleased"
+
+
 def parse_version(text):
     """'2.4.0' -> (2, 4, 0). Used for ordering and the floor comparison."""
     return tuple(int(part) for part in text.split("."))
@@ -116,7 +121,12 @@ def parse_changelog(text):
             starts.append((i, match.group(1), match.group(2)))
 
     sections = []
-    for idx, (line_no, version, date) in enumerate(starts):
+    for line_no, version, date in starts:
+        # "## EMS 2.4.25 - Unreleased" documents a version that has not shipped.
+        # It is no release: announcing it on the docs push would post the
+        # version before players can install it.
+        if is_unreleased(date):
+            continue
         # Body runs to the next "## " heading of ANY kind, so trailing prose
         # sections ("Getting notified") never leak into the last release body.
         end = len(lines)

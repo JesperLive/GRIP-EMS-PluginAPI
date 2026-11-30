@@ -25,7 +25,7 @@ Read accessors return the value directly, or `nil` when there's nothing to retur
 
 | Member | Returns |
 |---|---|
-| `API.API_VERSION` | integer contract version (currently `5`) |
+| `API.API_VERSION` | integer contract version (currently `6`) |
 | `API.EMS_VERSION` | running EMS version string |
 | `API:RequireVersion(n)` | `true`, or `false` + reason |
 | `API:GetCapabilities()` | fresh array of capability ids |
@@ -49,6 +49,7 @@ Read accessors return the value directly, or `nil` when there's nothing to retur
 | `API:GetSequenceInfo(name)` | metadata table, or `nil` |
 | `API:GetSequenceSteps(name)` | array of per-step `{ index, spellID, spellName, icon }`, or `nil` |
 | `API:GetAuthoredSteps(name)` | same per-step shape in AUTHORED order, or `nil`. Added in EMS 2.3.7 -- guard with `if API.GetAuthoredSteps then` |
+| `API:GetTempoInfo(name)` | `{ recommendedMs, confidence, complexity, mismatch }`, or `nil` without tempo data. Added in EMS 2.4.25 |
 | `API:GetSequenceMacroIndex(name)` | macro slot index, or `nil` |
 | `API:GetActiveSequence()` | name of the most recently driven sequence, or `nil`. Added in EMS 2.4.0 |
 | `API:GetCurrentContext()` | context key string |

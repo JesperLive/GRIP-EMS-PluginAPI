@@ -18,7 +18,7 @@ The [AI-assisted plugin guide](../guides/ai-assisted.md) has example prompts and
 
 EMS (GRIP - Enhanced Macro Sequencer) is a World of Warcraft Retail addon. A plugin is its own addon that extends EMS through one frozen table, `GRIPEMS.API` (global alias `_G.GRIPEMS_API`). You never edit EMS and never reach into `_G.GRIPEMS`. Everything a plugin contributes through its handle is reverted the moment the user disables it, so the addon returns to stock.
 
-API_VERSION: 5. Documented against GRIP-EMS 2.4.22 on WoW Retail 12.1.5.
+API_VERSION: 6. Documented against GRIP-EMS 2.4.25 on WoW Retail 12.1.5.
 
 ### Hard rules (follow every one)
 
@@ -64,15 +64,15 @@ end)
 
 ### Tier 0 - discovery
 
-- `GRIPEMS.API.API_VERSION` -> integer (5)
-- `GRIPEMS.API.EMS_VERSION` -> string ("2.4.22"); for logs only, don't gate features on it
+- `GRIPEMS.API.API_VERSION` -> integer (6)
+- `GRIPEMS.API.EMS_VERSION` -> string ("2.4.25"); for logs only, don't gate features on it
 - `GRIPEMS.API:RequireVersion(n)` -> true, or false + reason
 - `GRIPEMS.API:GetCapabilities()` -> array of capability id strings
 - `GRIPEMS.API:RegisterPlugin(id, meta)` -> handle, or nil + reason
     - `meta = { name = string, version = string, OnEnable = function(handle), OnDisable = function(handle) }`
     - `id` is your namespace for everything you contribute; a duplicate id is rejected, never overwritten.
 
-Capability ids: `events`, `data`, `sequences`, `ui`, `preview`, `variables`, `conditions`, `stepfunctions`, `plugins`, `authoring`, `panels`, `views`, `settings`, `cvars`, `stepdata`, `macro`, `slash`, `authoredsteps`. Check `GetCapabilities()` before using a tier if you want to degrade on an older EMS.
+Capability ids: `events`, `data`, `sequences`, `ui`, `preview`, `variables`, `conditions`, `stepfunctions`, `plugins`, `authoring`, `panels`, `views`, `settings`, `cvars`, `stepdata`, `macro`, `slash`, `authoredsteps`, `tempo`. Check `GetCapabilities()` before using a tier if you want to degrade on an older EMS.
 
 ### Tier 1 - events (listen only)
 
@@ -90,6 +90,9 @@ Capability ids: `events`, `data`, `sequences`, `ui`, `preview`, `variables`, `co
 | `SEQUENCE_UPDATED` | `(name, data)` |
 | `SEQUENCE_STEP_ADVANCED` | `(seqName, step, numSteps)` |
 | `KEYBIND_CHANGED` | `(seqName, key)` - both may be nil on a bulk/clear change |
+| `TEMPO_RECOMMENDATION_UPDATED` | `(name)` - read it with `GetTempoInfo(name)` |
+| `TEMPO_MISMATCH_SLOW` | `(name)` - the player clicks slower than the recommended rate |
+| `TEMPO_MISMATCH_FAST` | `(name)` - the player clicks faster than the recommended rate |
 | `CONTEXT_CHANGED` | `(newContext, oldContext)` |
 | `LOADOUT_CHANGED` | `(newID, newName, oldID, oldName)` |
 | `SETTING_CHANGED` | `(key, value)` |
@@ -109,7 +112,8 @@ Capability ids: `events`, `data`, `sequences`, `ui`, `preview`, `variables`, `co
 
 - `GRIPEMS.API:GetSequenceList()` -> array of `{ name, stepCount, currentStep, stepFunction }`
 - `GRIPEMS.API:GetSequenceInfo(name)` -> table or nil. Fields: `name, stepFunction, versionCount, defaultVersion, activeVersionIndex, activeStepCount, contextVersionCount, classID, specID, author, description, help, helplink, changelog, talentString, url, privacyMode, version, createdAt, updatedAt, disabled, keybind, keybinds, variableDeps`. `keybinds` is a fresh array of every key bound to the sequence, the active loadout's keys then the spec's, each group sorted, empty when none is bound; `keybind` is its first entry. `keybinds` is from EMS 2.4.22 (API_VERSION 5)
-- `GRIPEMS.API:GetSequenceSteps(name)` -> array of `{ index, spellID, spellName, icon }` for the active version, or nil. Public scalars (never secret); the per-step view for action-bar chrome. Pair with `SEQUENCE_STEP_ADVANCED`. Capability `stepdata`.
+- `GRIPEMS.API:GetSequenceSteps(name)` -> array of `{ index, spellID, spellName, icon }` for the active version, or nil. Public scalars (never secret); the per-step view for action-bar chrome. Pair with `SEQUENCE_STEP_ADVANCED`. Capability `stepdata`. From EMS 2.4.25 (API_VERSION 6), while hold mode is active for the sequence it returns the steps unexpanded, the array the hold button cycles, so the event's `step` still indexes it.
+- `GRIPEMS.API:GetTempoInfo(name)` -> `{ recommendedMs, confidence, complexity, mismatch }` for the current spec, or nil when the sequence has no tempo data. `recommendedMs` is the recommended click rate in milliseconds; `confidence` is "Calibrated", "Precise", "Estimated" or "Unknown"; `complexity` is the spell classification "RELAXED", "STANDARD", "DEMANDING" or "INTENSE"; `mismatch` is "slow" or "fast" after a `TEMPO_MISMATCH_SLOW` or `TEMPO_MISMATCH_FAST` until the click rate is back in range, else "none"; the mismatch events fire only while the player has tempo alerts on. A fresh copy. Capability `tempo` from EMS 2.4.25 (API_VERSION 6).
 - `GRIPEMS.API:GetAuthoredSteps(name)` -> array of `{ index, spellID, spellName, icon }` in AUTHORED base order (the order the user wrote), or nil. Interleave copies suppressed and the version repeatCount not applied; Loops unrolled and IF branches flattened, so it is the base order, not the tree. Distinct from GetSequenceSteps' EXECUTION domain -- its indices do NOT map to currentStep or the SEQUENCE_STEP_ADVANCED step index. Capability `authoredsteps` from EMS 2.4.0. It shipped in EMS 2.3.7 with NO API_VERSION change and only the older `stepdata` id, so on 2.3.x neither RequireVersion nor the capability list proves it is present. Gate with `RequireVersion(4)` on 2.4.0 and later; if you also support 2.3.7, guard the call with `if API.GetAuthoredSteps then ... end`, which is safe because a missing key reads as nil rather than raising.
 - `GRIPEMS.API:GetSequenceMacroIndex(name)` -> macro slot index found by body at call time, or nil when EMS has no macro for it or the player deleted it (read-only; never creates the macro; the slot moves down one when an earlier character macro is deleted, so read it right before PickupMacro). Capability `macro`.
 - `GRIPEMS.API:GetActiveSequence()` -> string name of the sequence EMS most recently drove, or nil when none has been driven this session. Read-only scalar; no setter. It means MOST RECENTLY DRIVEN, not currently running: the name is never cleared when a sequence stops, so a non-nil result does not mean anything is running now. Hold-mode activation writes it too, not just a secure-button click. For live start/stop use `SEQUENCE_STEP_ADVANCED`. Capability `data`. Added in EMS 2.4.0 (API_VERSION 4).

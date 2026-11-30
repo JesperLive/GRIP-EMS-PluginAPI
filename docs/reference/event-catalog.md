@@ -39,6 +39,16 @@ These fire from the engine on a real change. They were internal in v1; v2 makes 
 | `CONTEXT_CHANGED` | `(newContext, oldContext)` | yes | the detected content context changed |
 | `LOADOUT_CHANGED` | `(newID, newName, oldID, oldName)` | yes | the active talent loadout changed |
 
+## Tempo
+
+From EMS 2.4.25 (`API_VERSION` 6), capability `tempo`. Read the state each one reports with [`GetTempoInfo(name)`](../api/data.md).
+
+| Event | Payload | Fires | Meaning |
+|---|---|---|---|
+| `TEMPO_RECOMMENDATION_UPDATED` | `(name)` | yes | EMS stored a new recommended click rate for the sequence, from its spells or from the player's own presses |
+| `TEMPO_MISMATCH_SLOW` | `(name)` | yes | the player has pressed slower than the recommended rate for a few seconds; only while tempo alerts are on |
+| `TEMPO_MISMATCH_FAST` | `(name)` | yes | the player has pressed faster than the recommended rate for a few seconds; only while tempo alerts are on |
+
 ## UI and preview
 
 | Event | Payload | Fires | Meaning |

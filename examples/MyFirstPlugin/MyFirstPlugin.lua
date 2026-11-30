@@ -10,8 +10,6 @@
 --   * a variable provider (a ~name~ value source)
 --   * a condition (a named boolean usable in a variable body)
 
-local ADDON_NAME = ...
-
 -- We keep the handles we get back from On() so we could cancel them later.
 local subscriptions = {}
 
@@ -38,10 +36,11 @@ local function Init()
         return
     end
 
-    -- Tier 1: react when a sequence is created. The payload is (name, data);
-    -- the first argument is the name string, not a table.
+    -- Tier 1: react when EMS registers a sequence. The payload is (name, data);
+    -- the first argument is the name string, not a table. It fires for each
+    -- sequence after login and again for every rebuild, so it is not a new one.
     subscriptions[#subscriptions + 1] = API:On("SEQUENCE_CREATED", function(name)
-        print("MyFirstPlugin saw a new sequence: " .. tostring(name))
+        print("EMS registered " .. tostring(name))
     end)
 
     -- Tier 4: a variable provider. When a user puts ~myfirst_groupsize~ in a

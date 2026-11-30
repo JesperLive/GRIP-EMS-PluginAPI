@@ -24,6 +24,18 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
+## EMS 2.4.25 - Unreleased
+
+### Added
+
+- **[`API:GetTempoInfo(name)`](../api/data.md#apigettempoinfoname)** returns the tempo EMS recommends for a sequence in the current spec: `recommendedMs`, the recommended click rate, its `confidence`, the spell classification `complexity` and the `mismatch` state, `"slow"`, `"fast"` or `"none"`. It is `nil` when the sequence has no tempo data. Capability `tempo`.
+- **[`TEMPO_RECOMMENDATION_UPDATED`, `TEMPO_MISMATCH_SLOW` and `TEMPO_MISMATCH_FAST`](../reference/event-catalog.md#tempo)** are on the public bus, and `ListEvents` lists them. Each hands you the sequence's name.
+
+### Changed
+
+- **`API_VERSION` is now `6`.** `RequireVersion(6)` is the gate for `GetTempoInfo` and the three tempo events. No existing call changed outside hold mode.
+- **[`API:GetSequenceSteps(name)`](../api/data.md#apigetsequencestepsname)** returns the steps unexpanded while hold mode is active for the sequence, the array the hold button cycles, so the `step` of `SEQUENCE_STEP_ADVANCED` still indexes it.
+
 ## EMS 2.4.22 - 2026-11-01
 
 ### Added

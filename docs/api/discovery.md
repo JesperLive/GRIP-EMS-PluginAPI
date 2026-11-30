@@ -4,9 +4,9 @@ The handshake. Call these before anything else so your plugin fails clearly agai
 
 ## `API.API_VERSION`
 
-An integer, the contract version of the API surface. It goes up when the surface gains something worth gating on: v2 added the plugin handle, reversibility, panel mounting, views, and the authoring tier; v3 added the action-bar surface: per-step spell data, the sequence's own action-bar macro, and plugin `/gems` subcommands; v4 adds `API:GetActiveSequence` and gives authored-step reads their own `authoredsteps` capability id; v5 adds the `keybinds` field of `API:GetSequenceInfo`, every key bound to a sequence. A v1 plugin keeps working unchanged on a v5 build; the bump is what lets a newer plugin detect the surface it needs. Compare against it through `RequireVersion` rather than reading it directly.
+An integer, the contract version of the API surface. It goes up when the surface gains something worth gating on: v2 added the plugin handle, reversibility, panel mounting, views, and the authoring tier; v3 added the action-bar surface: per-step spell data, the sequence's own action-bar macro, and plugin `/gems` subcommands; v4 adds `API:GetActiveSequence` and gives authored-step reads their own `authoredsteps` capability id; v5 adds the `keybinds` field of `API:GetSequenceInfo`, every key bound to a sequence; v6 adds `API:GetTempoInfo`, its `tempo` capability id and the three tempo events. A v1 plugin keeps working unchanged on a v6 build; the bump is what lets a newer plugin detect the surface it needs. Compare against it through `RequireVersion` rather than reading it directly.
 
-Current value: `5`.
+Current value: `6`.
 
 It goes up on any addition to this surface, not only on a breaking change. One method predates that rule: `API:GetAuthoredSteps` arrived in EMS 2.3.7 while `API_VERSION` stayed at `3`, so on that one build a version check answers yes for a method that may not be there. A version check proves a *tier* is present — for `GetAuthoredSteps` specifically, or any time you still support 2.3.7, test for the method itself:
 
@@ -84,10 +84,11 @@ The capability ids in this build:
 | `macro` | 2 / 5 | `GetSequenceMacroIndex` and `handle:EnsureSequenceMacro` |
 | `slash` | 5 | `handle:RegisterSlashCommand` |
 | `authoredsteps` | 2 | `GetAuthoredSteps` |
+| `tempo` | 1 / 2 | `GetTempoInfo` and the `TEMPO_` events |
 
 An id can be older than everything it covers. `stepdata` shipped with `GetSequenceSteps` and then silently grew to cover `GetAuthoredSteps` as well, which is what made it useless as a detector for the newer method. From v4 that is repaired: `GetAuthoredSteps` has its own `authoredsteps` id, so on a v4 build the id and the method agree. On EMS 2.3.7 neither `authoredsteps` nor a version bump is there to find, so the presence check above remains the only reliable test on that build. Capabilities gate the tier; presence-check the method.
 
-The order in the array follows the source: `events`, `data`, `sequences`, `ui`, `preview`, `variables`, `conditions`, `stepfunctions`, `plugins`, `authoring`, `panels`, `views`, `settings`, `cvars`, `stepdata`, `macro`, `slash`, `authoredsteps`. Don't depend on the order — check for the id you want.
+The order in the array follows the source: `events`, `data`, `sequences`, `ui`, `preview`, `variables`, `conditions`, `stepfunctions`, `plugins`, `authoring`, `panels`, `views`, `settings`, `cvars`, `stepdata`, `macro`, `slash`, `authoredsteps`, `tempo`. Don't depend on the order — check for the id you want.
 
 ## `API:RegisterPlugin(id, meta)`
 
