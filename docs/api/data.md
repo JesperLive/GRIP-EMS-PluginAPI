@@ -207,7 +207,9 @@ local ctx = API:GetCurrentContext()  -- "none", "Raid", "MythicPlusHigh", "Arena
 
 Returns the content context EMS has detected, as a string key. It's `"none"` outside any recognized context. The full set of keys is internal and can grow between patches, so treat unknown values as "some context I don't handle" rather than switching exhaustively on it.
 
-Context isn't a public event — to react to a change, poll this on the lifecycle events you already handle, or read it when you need it.
+From EMS 2.4.25, in rated play on a map that has a context of its own, this returns the map's key, such as `"Arena_CageOfCarnage"` or `"BG_SlayersRise"`, where 2.4.24 returned the rated mode's: `"SoloShuffle"`, `"RatedArena"`, `"RatedBG"` or `"BattlegroundBlitz"`. `CONTEXT_CHANGED` names the same key. On a rated map with no context of its own, you still get the rated mode.
+
+To react to a change, listen for [`CONTEXT_CHANGED`](../reference/event-catalog.md#core-change-signals), which hands you the new and the old key, or read this when you need it.
 
 ## `API:GetSetting(key)`
 

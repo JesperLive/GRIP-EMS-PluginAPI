@@ -36,7 +36,7 @@ These fire from the engine on a real change. They were internal in v1; v2 makes 
 |---|---|---|---|
 | `SEQUENCE_UPDATED` | `(name, data)` | yes | a sequence was saved, had a version pin set or cleared, was disabled, or was rewritten by a variable rename or by Auto-refresh macro-reference steps; `data` is a read-only copy of its table |
 | `KEYBIND_CHANGED` | `(seqName, key)` | yes | a sequence keybind changed; both args may be `nil` on a bulk or clear change |
-| `CONTEXT_CHANGED` | `(newContext, oldContext)` | yes | the detected content context changed |
+| `CONTEXT_CHANGED` | `(newContext, oldContext)` | yes | the detected content context changed. From EMS 2.4.25, in rated play on a map that has a context of its own, the key is the map's, such as `Arena_CageOfCarnage`, where 2.4.24 named the rated mode |
 | `LOADOUT_CHANGED` | `(newID, newName, oldID, oldName)` | yes | the active talent loadout changed |
 
 ## Tempo

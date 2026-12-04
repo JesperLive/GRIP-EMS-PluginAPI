@@ -18,7 +18,7 @@ The [AI-assisted plugin guide](../guides/ai-assisted.md) has example prompts and
 
 EMS (GRIP - Enhanced Macro Sequencer) is a World of Warcraft Retail addon. A plugin is its own addon that extends EMS through one frozen table, `GRIPEMS.API` (global alias `_G.GRIPEMS_API`). You never edit EMS and never reach into `_G.GRIPEMS`. Everything a plugin contributes through its handle is reverted the moment the user disables it, so the addon returns to stock.
 
-API_VERSION: 6. Documented against GRIP-EMS 2.4.25 on WoW Retail 12.1.5.
+API_VERSION: 6. Documented against GRIP-EMS 2.4.25 on WoW Retail 12.1.7.
 
 ### Hard rules (follow every one)
 
@@ -117,7 +117,7 @@ Capability ids: `events`, `data`, `sequences`, `ui`, `preview`, `variables`, `co
 - `GRIPEMS.API:GetAuthoredSteps(name)` -> array of `{ index, spellID, spellName, icon }` in AUTHORED base order (the order the user wrote), or nil. Interleave copies suppressed and the version repeatCount not applied; Loops unrolled and IF branches flattened, so it is the base order, not the tree. Distinct from GetSequenceSteps' EXECUTION domain -- its indices do NOT map to currentStep or the SEQUENCE_STEP_ADVANCED step index. Capability `authoredsteps` from EMS 2.4.0. It shipped in EMS 2.3.7 with NO API_VERSION change and only the older `stepdata` id, so on 2.3.x neither RequireVersion nor the capability list proves it is present. Gate with `RequireVersion(4)` on 2.4.0 and later; if you also support 2.3.7, guard the call with `if API.GetAuthoredSteps then ... end`, which is safe because a missing key reads as nil rather than raising.
 - `GRIPEMS.API:GetSequenceMacroIndex(name)` -> macro slot index found by body at call time, or nil when EMS has no macro for it or the player deleted it (read-only; never creates the macro; the slot moves down one when an earlier character macro is deleted, so read it right before PickupMacro). Capability `macro`.
 - `GRIPEMS.API:GetActiveSequence()` -> string name of the sequence EMS most recently drove, or nil when none has been driven this session. Read-only scalar; no setter. It means MOST RECENTLY DRIVEN, not currently running: the name is never cleared when a sequence stops, so a non-nil result does not mean anything is running now. Hold-mode activation writes it too, not just a secure-button click. For live start/stop use `SEQUENCE_STEP_ADVANCED`. Capability `data`. Added in EMS 2.4.0 (API_VERSION 4).
-- `GRIPEMS.API:GetCurrentContext()` -> string ("none", "Raid", "Arena", ...)
+- `GRIPEMS.API:GetCurrentContext()` -> string ("none", "Raid", "Arena", ...). From EMS 2.4.25, in rated play on a map that has a context of its own, it and `CONTEXT_CHANGED` name the map's key, such as "Arena_CageOfCarnage" or "BG_SlayersRise", where 2.4.24 named the rated mode ("SoloShuffle", "RatedArena", "RatedBG" or "BattlegroundBlitz")
 - `GRIPEMS.API:GetSetting(key)` -> value or nil. Allowlist: `uiLayout` (string|nil), `debug` (boolean). For any other setting, listen to `SETTING_CHANGED`.
 - `GRIPEMS.API:GetRegisteredPlugins()` -> array of `{ name, version, loaded, sequenceCount }`
 

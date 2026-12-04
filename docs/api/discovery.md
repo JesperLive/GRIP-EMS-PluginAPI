@@ -20,7 +20,7 @@ Reading a key the API does not have returns `nil` rather than raising, so the ch
 
 ## `API.EMS_VERSION`
 
-A string, the running EMS version (for example `"2.4.22"`). Read once at load. Useful for logging and bug reports; don't gate features on it — gate on `API_VERSION`, which tracks the API, not the addon release, and presence-check any method that landed mid-version.
+A string, the running EMS version (for example `"2.4.25"`). Read once at load. Useful for logging and bug reports; don't gate features on it — gate on `API_VERSION`, which tracks the API, not the addon release, and presence-check any method that landed mid-version.
 
 ## `API:RequireVersion(n)`
 

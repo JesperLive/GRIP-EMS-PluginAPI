@@ -33,8 +33,9 @@ Newest first. A release that isn't listed didn't change the API surface.
 
 ### Changed
 
-- **`API_VERSION` is now `6`.** `RequireVersion(6)` is the gate for `GetTempoInfo` and the three tempo events. No existing call changed outside hold mode.
+- **`API_VERSION` is now `6`.** `RequireVersion(6)` is the gate for `GetTempoInfo` and the three tempo events. No existing call changed outside hold mode and the context keys of rated play.
 - **[`API:GetSequenceSteps(name)`](../api/data.md#apigetsequencestepsname)** returns the steps unexpanded while hold mode is active for the sequence, the array the hold button cycles, so the `step` of `SEQUENCE_STEP_ADVANCED` still indexes it.
+- **[`API:GetCurrentContext()`](../api/data.md#apigetcurrentcontext) and [`CONTEXT_CHANGED`](../reference/event-catalog.md#core-change-signals)** name the map's key in rated play on a map that has a context of its own, such as `Arena_CageOfCarnage` or `BG_SlayersRise`. 2.4.24 named the rated mode there: `SoloShuffle`, `RatedArena`, `RatedBG` or `BattlegroundBlitz`. A plugin that checks for a rated mode's key now sees the map's on those maps.
 
 ## EMS 2.4.22 - 2026-11-01
 
