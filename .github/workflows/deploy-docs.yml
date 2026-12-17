@@ -22,15 +22,23 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          # PINNED 2026-09-05 from a MEASUREMENT, not a preference. "3.x" floats
-          # to whatever CPython the runner image ships newest; run 33745642706
-          # resolved it to 3.14.7 and `mkdocs build --strict` passed there, so
-          # "3.14" reproduces today's known-good interpreter exactly rather than
-          # guessing one. The float is the same class as forge's unpinned
-          # ruff-action: silent, green, and free to move under you between runs.
+          # This pin serves the Discord announcer's unittest step below. The
+          # docs build does not use it: uvx runs mkdocs on the Python that uv
+          # picks. "3.x" would float to whatever CPython the runner image ships
+          # newest, so "3.14" keeps the unittest interpreter fixed. The float is
+          # the same class as forge's unpinned ruff-action: silent, green, and
+          # free to move under you between runs.
           python-version: "3.14"
-      - run: pip install -r requirements.txt
-      - run: mkdocs build --strict
+      # Same pinned action and uv version as forge/.github/workflows/lint.yml.
+      # There is no requirements.txt: the docs build runs mkdocs through uvx,
+      # and both versions are pinned in the command itself. mkdocs comes from
+      # the mkdocs package, with mkdocs-material added, because
+      # mkdocs-material has no mkdocs executable of its own.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.12.5"
+      - run: uvx --from mkdocs==1.6.1 --with mkdocs-material==9.8.2 mkdocs build --strict
       # The Discord announcer's 2000-char truncation is only exercised on a
       # release, which is far too late to find out it's wrong. Run its tests on
       # every push instead. Stdlib unittest -- no extra deps.

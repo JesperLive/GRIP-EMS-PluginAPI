@@ -1,8 +1,8 @@
 """Tests for the changelog-driven announcement trigger.
 
 Stdlib unittest only, no pytest: deploy-docs.yml runs these with
-`python -m unittest discover` on a runner that installs nothing but
-requirements.txt, so an `import pytest` here fails the whole docs deploy.
+`python -m unittest discover` on a runner that installs no Python packages
+for the tests, so an `import pytest` here fails the whole docs deploy.
 
 The failure these guard against is not "the parser crashed". It is "the parser
 quietly announced the wrong set", which on this pipeline means either spamming
