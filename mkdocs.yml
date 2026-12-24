@@ -1,12 +1,18 @@
+# Read by Zensical, the successor of MkDocs and Material for MkDocs by the makers of Material. It takes this file
+# as it is. The command and its pinned version are in .github/workflows/deploy-docs.yml.
 site_name: GRIP-EMS Plugin API
 site_description: Developer documentation for writing plugins against the GRIP - Enhanced Macro Sequencer public API.
 site_author: Sataana (MrSataana / JesperLive)
+# The 404 page and sitemap.xml need the full address, because the site lives in a folder of its host.
+site_url: https://jesperlive.github.io/GRIP-EMS-PluginAPI/
 repo_url: https://github.com/JesperLive/GRIP-EMS-PluginAPI
 repo_name: JesperLive/GRIP-EMS-PluginAPI
 edit_uri: edit/main/docs/
 
 theme:
   name: material
+  # The look of Material for MkDocs. Without this line Zensical uses its own.
+  variant: classic
   palette:
     scheme: slate
     primary: black

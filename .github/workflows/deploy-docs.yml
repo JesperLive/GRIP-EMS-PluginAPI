@@ -23,22 +23,23 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           # This pin serves the Discord announcer's unittest step below. The
-          # docs build does not use it: uvx runs mkdocs on the Python that uv
+          # docs build does not use it: uvx runs zensical on the Python that uv
           # picks. "3.x" would float to whatever CPython the runner image ships
           # newest, so "3.14" keeps the unittest interpreter fixed. The float is
           # the same class as forge's unpinned ruff-action: silent, green, and
           # free to move under you between runs.
           python-version: "3.14"
       # Same pinned action and uv version as forge/.github/workflows/lint.yml.
-      # There is no requirements.txt: the docs build runs mkdocs through uvx,
-      # and both versions are pinned in the command itself. mkdocs comes from
-      # the mkdocs package, with mkdocs-material added, because
-      # mkdocs-material has no mkdocs executable of its own.
+      # There is no requirements.txt: the docs build runs zensical through
+      # uvx, and its version is pinned in the command itself. It took over
+      # from mkdocs 1.6.1 with mkdocs-material 9.8.2 on 2026-12-24, whose
+      # makers end its support on 2027-05-05. --strict fails the build on a
+      # link or an anchor that leads nowhere.
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.12.5"
-      - run: uvx --from mkdocs==1.6.1 --with mkdocs-material==9.8.2 mkdocs build --strict
+      - run: uvx --from zensical==0.1.8 zensical build --clean --strict
       # The Discord announcer's 2000-char truncation is only exercised on a
       # release, which is far too late to find out it's wrong. Run its tests on
       # every push instead. Stdlib unittest -- no extra deps.
