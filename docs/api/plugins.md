@@ -36,9 +36,9 @@ The return is a frozen handle, or `nil` plus a reason. The handle is a read-only
 
 `handle:GetId()` returns your plugin id. Every other method registers or authors something owned by the plugin:
 
-- registry contributions — `RegisterVariableProvider`, `RegisterCondition`, `RegisterStepFunction`, `RegisterLayoutProvider`, `RegisterImportProvider`, `RegisterExportProvider` (the [registries](registries.md) contracts, owned)
-- UI — `MountPanel`, `SetClassicChrome`, `RegisterView`, `SetActiveView` (see [UI and layout](ui-layout.md))
-- authoring — `CreateSequence`, `UpdateSequence`, `DeleteSequence`, `SelectSequence`, `OpenEditor`, `RegisterSetting`, `OverrideSetting`, `RevertSetting`, `RequestCVarProfile`, `RevertCVarProfile`, `EnsureSequenceMacro`, `RegisterSlashCommand` (the [authoring](authoring.md) tier)
+- registry contributions: `RegisterVariableProvider`, `RegisterCondition`, `RegisterStepFunction`, `RegisterLayoutProvider`, `RegisterImportProvider`, `RegisterExportProvider` (the [registries](registries.md) contracts, owned)
+- UI: `MountPanel`, `SetClassicChrome`, `RegisterView`, `SetActiveView`, `OnWindowBuilt` (see [UI and layout](ui-layout.md))
+- authoring: `CreateSequence`, `UpdateSequence`, `DeleteSequence`, `SelectSequence`, `OpenEditor`, `RegisterSetting`, `OverrideSetting`, `RevertSetting`, `RequestCVarProfile`, `RevertCVarProfile`, `EnsureSequenceMacro`, `RegisterSlashCommand` (the [authoring](authoring.md) tier)
 
 The handle methods take the same specs as their `GRIPEMS.API` counterparts, with one difference: the handle's `RegisterVariableProvider(spec)` takes the spec alone and reads the id from `spec.id`, where the bare `GRIPEMS.API:RegisterVariableProvider(id, spec)` takes both. The handle already knows who owns the contribution.
 
@@ -59,4 +59,4 @@ Enabled state persists per plugin. EMS records whether your plugin is on in its 
 
 ## What disable reverts
 
-Everything owned by the plugin id: its registry entries, the sequences it authored, its setting overrides, any CVar profile it requested, its views and mounted panels, and the classic chrome if it hid it. After disable, EMS is back to default-installed. The [reversibility](../concepts/reversibility.md) page is the full account.
+Everything owned by the plugin id: its registry entries, the sequences it authored, its setting overrides, any CVar profile it requested, its views and mounted panels, and the classic chrome if it hid it. After disable, EMS is back to default-installed. One thing is different: EMS ends your `OnWindowBuilt` handlers, but it can't undo what they changed on a window that is already built. That look goes with the next `/reload`. The [reversibility](../concepts/reversibility.md) page is the full account.

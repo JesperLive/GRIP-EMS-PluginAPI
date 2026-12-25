@@ -163,6 +163,85 @@ local id = API.UI:GetActiveView()  -- nil under classic (no active view)
 
 Returns the active view id, or `nil` when none is set, which is the classic default.
 
+## Restyle the built-in windows
+
+A layout provider moves the pieces of the main window around. When you only want EMS to look different, you don't need one. `API.UI:OnWindowBuilt` hands you each EMS window once it is built, with its buttons and panels by name, so you don't have to walk through a frame's children and compare the text on them. It is new in EMS 2.4.29: `API_VERSION` 7, capability `windows`.
+
+### `API.UI:OnWindowBuilt(handler)`
+
+```lua
+local token, reason = API.UI:OnWindowBuilt(function(windowId, frame, parts)
+    if parts.closeBtn then
+        Acme_SkinCloseButton(parts.closeBtn)
+    end
+    if windowId == "export" then
+        Acme_AddBorder(frame)
+    end
+end)
+```
+
+EMS builds most windows the first time the player opens them. Your handler runs once for each window, when the window is complete and before it first shows. Windows that already exist when you call `OnWindowBuilt` reach your handler at once, in the order EMS built them, so it doesn't matter how early you call it. EMS can build up to four popup editors, and your handler runs for each of them.
+
+| Argument | Type | Meaning |
+|---|---|---|
+| `windowId` | string | an id from the table below |
+| `frame` | frame | the window |
+| `parts` | table | the window's widgets under the part names from the table below |
+
+Each handler gets a `parts` table of its own, so you can change it without affecting another plugin.
+
+`OnWindowBuilt` returns a token, or `false` plus a reason when `handler` isn't a function. An error in your handler stays there: the window opens, other handlers still run, and the message goes to EMS's debug log, which `/gems debug` turns on.
+
+### `API.UI:OffWindowBuilt(token)`
+
+Ends the handler. Windows built later no longer reach it. An unknown token does nothing.
+
+EMS can't undo what your handler changed. If you called `handle:OnWindowBuilt(handler)` on your [plugin handle](plugins.md), EMS ends the handler when the player disables your plugin, but the windows keep their new look until the next `/reload`. Tell the player so in your `OnDisable`.
+
+### `API.UI:GetWindowParts()`
+
+Returns a fresh table that lists the windows of the running EMS: `{ [windowId] = { partName, ... } }`. It holds the same names as this table.
+
+### Windows and parts
+
+These names are part of the API. EMS won't rename or remove an id or a part while the window has it, and a later version can add more. The part is `nil` when a setting has switched it off, as with `tabVariants`, so test for a part before you use it.
+
+| Window id | What it is | Parts |
+|---|---|---|
+| `main` | the main window | `titleBar`, `titleText`, `versionText`, `closeBtn`, `minimizeBtn`, `settingsBtn`, `resizeGrip`, `leftPanel`, `divider`, `rightPanel` |
+| `sequenceList` | the sequence list in the main window | `searchBox`, `classFilterCheck`, `otherCharsCheck`, `scrollBox`, `scrollBar`, `buttonBar`, `newBtn`, `importBtn`, `sortBtn` |
+| `editor` | the editor in the main window | `header`, `iconTex`, `nameEditBox`, `saveBtn`, `discardBtn`, `disableBtn`, `exportBtn`, `sendBtn`, `forkBtn`, `recordBtn`, `keyPressEditBox`, `keyReleaseEditBox`, `metadataSection`, `resetModSection`, `versionBar`, `versionBtn`, `addVerBtn`, `dupVerBtn`, `delVerBtn`, `defVerBtn`, `previewFrame`, `previewEditBox`, `previewIconScroll`, `previewToggleBtn`, `previewCopyBtn`, `tabBar`, `tabSteps`, `tabKeybind`, `tabMacros`, `tabContext`, `tabVariables`, `tabVariants`, `tabRaw`, `helpBtn`, `contentArea`, `scrollBar` |
+| `steps` | the step list of the editor | `scrollBox`, `scrollBar`, `actionBar`, `addBtn`, `dupBtn`, `upBtn`, `downBtn`, `delBtn`, `saveBtn`, `editArea`, `editHeader`, `editBox`, `editScrollBar` |
+| `popupEditor` | a popup editor | `titleBar`, `titleText`, `closeBtn`, `headerArea`, `iconTex`, `nameLabel`, `saveBtn`, `discardBtn`, `versionBar`, `versionBtn`, `tabBar`, `contentArea`, `stepScrollBox`, `actionBar`, `addStepBtn`, `delStepBtn`, `moveUpBtn`, `moveDownBtn` |
+| `import` | the import window | `titleBar`, `titleText`, `closeBtn`, `previewBtn`, `clearBtn` |
+| `export` | the export window | `titleBar`, `titleText`, `closeBtn` |
+| `compare` | the Sequence Comparison window | `titleBar`, `titleText`, `closeBtn` |
+| `debug` | the debug window | `titleBar`, `titleText`, `closeBtn`, `clearBtn`, `copyBtn`, `resizeGrip` |
+| `repair` | the Repair window | `titleBar`, `titleText`, `closeBtn`, `doneBtn`, `undoBtn`, `fixAllBtn`, `scrollBox`, `scrollBar` |
+| `keyConflicts` | the Keybind Conflicts window | `titleBar`, `titleText`, `closeBtn`, `refreshBtn`, `undoBtn`, `fixAllBtn`, `scrollBox`, `scrollBar` |
+| `browser` | the browser for other players' sequences | `titleBar`, `titleText`, `closeBtn` |
+| `spellCache` | the spell cache viewer | `titleBar`, `titleText`, `closeBtn`, `resizeGrip` |
+| `spellPicker` | the spell picker | `titleText`, `closeBtn`, `helpBtn`, `searchBox` |
+| `conditionPicker` | the condition picker | `titleText`, `closeBtn`, `applyBtn`, `convertBtn`, `cancelBtn` |
+| `conditionBuilder` | the condition builder | `titleText`, `closeBtn`, `applyBtn`, `cancelBtn`, `addBtn` |
+| `help` | the help popover | `titleText`, `bodyText`, `closeBtn` |
+| `tour` | the tour | `titleText`, `bodyText`, `closeBtn`, `backBtn`, `skipBtn`, `nextBtn` |
+| `whatsNew` | the window with what's new | `titleText`, `closeBtn` |
+| `tracker` | the tracker on the screen | `modText`, `restrictText` |
+| `tempo` | the tempo overlay | `titleBar`, `titleText`, `closeBtn` |
+| `quickMenu` | the floating quick menu | `expandBtn` |
+| `dialog` | the question and input dialog | `bodyText`, `editBox`, `button1`, `button2`, `button3` |
+
+Two windows are left out on purpose. The one that asks the player to allow imported code isn't reported, so that no plugin gets the parts of that question. The settings window belongs to AceConfigDialog, which builds it anew each time.
+
+### What to watch out for
+
+- **Hook, don't replace.** Use `HookScript` on a part. `SetScript` takes away the script EMS put there.
+- **Buttons repaint themselves.** An EMS button sets its background and border when the mouse enters, leaves or presses it, and again when the player changes the theme. To keep colours of your own, set them again in `HookScript("OnEnter", ...)`, `HookScript("OnLeave", ...)`, `HookScript("OnMouseDown", ...)` and `HookScript("OnMouseUp", ...)`.
+- **Leave the main window's place alone in combat.** `main` holds the secure run button of Simplified Mode, so the game refuses to show, hide, move or resize the window during combat. Test `InCombatLockdown()` first. Colours, textures and fonts are fine at any time.
+- **Rows come and go.** The rows of a list aren't parts. `scrollBox` is Blizzard's `WowScrollBoxList`, which reuses its rows while the player scrolls. `ScrollUtil.AddInitializedFrameCallback(parts.scrollBox, callback, owner, true)` gives you each row when it is set up.
+- **Don't move a part to another parent.** EMS places its parts again when a window changes its size or its text.
+
 ## Lifecycle and dispatch
 
 The window is lazy-created the first time the user opens it. On that first open, EMS:

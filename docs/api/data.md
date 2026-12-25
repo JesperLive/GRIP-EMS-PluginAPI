@@ -34,8 +34,8 @@ Returns an array of summaries for the active sequences, sorted by name. Each ent
     and compiling it inserts interleave copies, unrolls loops, and applies the
     version's repeat count -- so `activeStepCount` can exceed the number of steps the
     user actually wrote. The authored **base order** is available via
-    `API:GetAuthoredSteps(name)`; the authored **tree** itself -- intervals, Loop
-    repeat counts, and IF branches -- is still not exposed.
+    `API:GetAuthoredSteps(name)`, and the authored **tree** itself, with intervals, Loop
+    repeat counts and IF branches, via `API:GetAuthoredActions(name)` from EMS 2.4.29.
 
 This is the lightweight listing view. For richer per-sequence metadata, call `GetSequenceInfo`.
 
@@ -100,6 +100,7 @@ Returns an array of the active version's steps, or `nil` when no sequence by tha
 | `spellID` | number \| nil | the step's resolved spell id, or `nil` for a step that isn't a single spell |
 | `spellName` | string \| nil | the spell name, when one resolves |
 | `icon` | number \| nil | the spell's icon texture id, for a button face |
+| `text` | string | the step's macro text, `""` when it is empty. A step such as `/use 13` has no spell, so only this field tells you what it does. From EMS 2.4.29 (`API_VERSION` 7) |
 
 This is the per-step view an action-bar plugin draws chrome from. Pair it with the `SEQUENCE_STEP_ADVANCED` event, which hands your handler `(seqName, step, numSteps)`, to know which entry is live, then call `C_Spell.GetSpellCooldown` yourself for the swipe and glow. EMS resolves the ids through the same path the engine compiles from, so they match what the sequence actually casts. From EMS 2.4.25 (`API_VERSION` 6), while hold mode is active for the sequence this returns the steps unexpanded, the array the hold button cycles, so the `step` that event hands you still indexes it. The [action-bar plugin guide](../guides/action-bar-plugin.md) walks through the whole flow.
 
@@ -141,10 +142,69 @@ Returns the active version's steps in **authored base order** — the order the 
 | `spellID` | number \| nil | the step's resolved spell id, or `nil` for a step that isn't a single spell |
 | `spellName` | string \| nil | the spell name, when one resolves |
 | `icon` | number \| nil | the spell's icon texture id, for a button face |
+| `text` | string | the step's macro text, `""` when it is empty. A step such as `/use 13` has no spell, so only this field tells you what it does. From EMS 2.4.29 (`API_VERSION` 7) |
 
 This is the **authored** domain, and it is deliberately kept distinct from the **execution** domain `GetSequenceSteps` returns. Its indices do **not** line up with `currentStep` or the step index `SEQUENCE_STEP_ADVANCED` hands your handler — those live in the execution domain, where the step function has already expanded the array. Use `GetSequenceSteps` when you need to track the live step; use this when you want the base order the user built.
 
 Two limits keep this a flat *base order* rather than the action tree: a Loop is unrolled — a Loop with repeat 3 contributes its children three times — and an IF branch is flattened. The version's own repeat count is **not** applied, and interleave copies are suppressed, so a plugin reading per-spell frequency sees each authored spell once instead of the interleave-inflated count `GetSequenceInfo`'s `activeStepCount` carries.
+
+## `API:GetAuthoredActions(name)`
+
+```lua
+local function walk(nodes, depth)
+    for _, node in ipairs(nodes) do
+        print(("  "):rep(depth) .. node.type, node.macro or node.condition or node.sequence or "")
+        walk(node.children or {}, depth + 1)
+        walk(node.whenTrue or {}, depth + 1)
+        walk(node.whenFalse or {}, depth + 1)
+    end
+end
+
+local tree = API:GetAuthoredActions("My Rotation")
+if tree then
+    walk(tree.actions, 0)
+end
+```
+
+Returns the active version as its author built it: a tree that keeps every Loop, If, pause, embed, interleave and disabled step. `nil` when no sequence by that name is active. New in EMS 2.4.29: `API_VERSION` 7, capability `authoredactions`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `shapeVersion` | number | the shape this page describes, `1`. It goes up only when a field you already know changes its meaning. EMS can add fields without that, so ignore the ones you don't know |
+| `versionIndex` | number | the version's place in the sequence |
+| `stepFunction` | string \| nil | the version's step function |
+| `repeatCount` | number | how often the version runs its steps before it starts over, `1` when nothing is set |
+| `actions` | array | the nodes of the top level, in order |
+
+Every node has these fields:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `type` | string | `"action"`, `"loop"`, `"if"`, `"embed"` or `"pause"` |
+| `name` | string \| nil | the name the author gave the block |
+| `label` | string \| nil | the step's label |
+| `disabled` | boolean | `true` when the step is switched off, so the button skips it |
+
+The rest depends on the type:
+
+| `type` | Field | Type | Meaning |
+|---|---|---|---|
+| `action` | `macro` | string | the step's macro text, `""` when it is empty |
+| | `macroName` | string \| nil | the macro a macro reference stands for |
+| | `interval` | number \| nil | the step is an interleave and comes back after this many other steps |
+| | `oncePerTarget` | boolean | the step runs once for each target |
+| `loop` | `repeatCount` | number \| nil | how often the Loop runs its children |
+| | `stepFunction` | string \| nil | the Loop's own step function |
+| | `children` | array | the nodes inside the Loop |
+| `if` | `condition` | string \| nil | the condition as the author wrote it |
+| | `conditionIsVariable` | boolean | `true` when EMS works the condition out from a variable, `false` for a macro condition such as `[mod:shift]` |
+| | `whenTrue`, `whenFalse` | array | the nodes of the two branches |
+| `embed` | `sequence` | string \| nil | the name of the embedded sequence |
+| `pause` | `clicks`, `ms` or `gcd` | number \| nil | the length of the pause, in one of the three units |
+
+A version without a tree gives each of its steps as an `action`, so you can read every sequence the same way. Everything in the result is a copy made for this call. You can keep it and change it, and nothing you do to it reaches EMS.
+
+Use this when the structure matters. When a plain list of spells is enough, `GetAuthoredSteps` has the spell ids and icons worked out already.
 
 ## `API:GetTempoInfo(name)`
 
@@ -177,7 +237,7 @@ end
 
 Returns the slot index of the sequence's action-bar macro, or `nil` when EMS has no macro for it. EMS finds the macro in the macro list by its body when you call this, so the index is right at that moment: deleting any character macro moves every macro after it down one slot. Read it again right before each `PickupMacro` rather than keeping it. Once the player deletes the macro by hand, this returns `nil`. It is read-only and never creates anything. To make sure a macro exists first, use the authoring-tier [`handle:EnsureSequenceMacro`](authoring.md#sequence-macros), which makes a new one when the player deleted it, then read or pick up the index.
 
-A sequence's macro is a standard WoW macro EMS maintains, so it's draggable and `PickupMacro`-able with no taint. It's also capped at 255 characters and runs in the default environment, so it's a simplified stand-in for the sequence — enough for many rotations, but it doesn't carry the full engine the keybind runs.
+A sequence's macro is a standard WoW macro EMS maintains, so it's draggable and `PickupMacro`-able with no taint. On a bar it shows the current step and casts nothing; the player's keybind runs the sequence.
 
 ## `API:GetActiveSequence()`
 

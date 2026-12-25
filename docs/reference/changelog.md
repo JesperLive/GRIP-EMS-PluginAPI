@@ -24,6 +24,23 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
+## EMS 2.4.29 - 2026-12-25
+
+### Added
+
+- **[`API.UI:OnWindowBuilt(handler)`](../api/ui-layout.md#apiuionwindowbuilthandler)** runs your function for each EMS window once it is built, with the window's buttons and panels by name. [`API.UI:OffWindowBuilt(token)`](../api/ui-layout.md#apiuioffwindowbuilttoken) ends it, and [`API.UI:GetWindowParts()`](../api/ui-layout.md#apiuigetwindowparts) lists the windows and the names EMS won't change. On the handle, `handle:OnWindowBuilt(handler)` ends when the plugin is disabled. Capability `windows`.
+- **[`API:GetAuthoredActions(name)`](../api/data.md#apigetauthoredactionsname)** returns the active version as its author built it, a tree of copies with every Loop, If, pause, embed, interleave and disabled step. `shapeVersion` tells you which shape you read. Capability `authoredactions`.
+- **`text` on every step** of [`API:GetSequenceSteps(name)`](../api/data.md#apigetsequencestepsname) and [`API:GetAuthoredSteps(name)`](../api/data.md#apigetauthoredstepsname): the step's macro text. A trinket step such as `/use 13` has no spell, so until now it looked like an empty one.
+
+### Changed
+
+- **`API_VERSION` is now `7`.** `RequireVersion(7)` is the gate for everything above. No existing field changed.
+- **A sequence keeps its button until the player reloads.** After an edit, an import or a call of `handle:UpdateSequence`, its key and a `/click` line play the new steps at once. EMS used to make a second button under the same name, and the game stays with the one that it found first.
+
+### Corrected in these docs
+
+- **A sequence's macro on an action bar casts nothing.** The [action-bar guide](../guides/action-bar-plugin.md#the-honest-limit) and the pages on [`EnsureSequenceMacro`](../api/authoring.md#sequence-macros) and [`GetSequenceMacroIndex`](../api/data.md#apigetsequencemacroindexname) called it a simplified way to run the sequence. A press moves the sequence to its next step, and the game casts nothing. No function of the API changed.
+
 ## EMS 2.4.28 - 2026-12-25
 
 ### Changed
