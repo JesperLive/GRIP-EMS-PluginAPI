@@ -31,7 +31,7 @@ local ok, reason = API:RegisterVariableProvider("acme_haste", {
 | `id` | string | yes | must equal the registry id |
 | `name` | string | yes | human label |
 | `Resolve` | function | yes | `Resolve(self, varName)` → scalar or `nil` |
-| `OnRegister` | function | no | called once at register time, inside `pcall` |
+| `OnRegister` | function | no | called once at register time. An error in it reaches the game's error handler and never stops EMS |
 
 `Resolve` must return a **plain, non-secret scalar** — a string, number, or boolean. Return `nil` for names you don't handle. If you return a table, a function, or a [secret-tagged value](../concepts/security-model.md), EMS ignores it (and logs the ignore against your id), because that value would otherwise be substituted into macrotext that can reach the secure execution path. Keep providers cheap and side-effect-free; they run during sequence compilation.
 
@@ -62,7 +62,7 @@ GRIPEMS.API:EvaluateCondition("acme_lowmana") and "Evocation" or "Fireball"
 | `id` | string | yes | must equal the registry id |
 | `name` | string | yes | human label |
 | `Evaluate` | function | yes | `Evaluate(self)` → boolean |
-| `OnRegister` | function | no | called once at register time, inside `pcall` |
+| `OnRegister` | function | no | called once at register time. An error in it reaches the game's error handler and never stops EMS |
 
 `EvaluateCondition(id)` runs the predicate inside `pcall` and always returns a clean boolean. An unknown id, a predicate that throws (for example, a comparison against a secret value), a `nil` or non-boolean result, or a secret-tagged result all collapse to `false`. So a caller always gets a safe boolean and nothing taint-sensitive escapes — write `Evaluate` to return a plain `true`/`false` and don't worry about the edge cases crashing anything.
 
@@ -91,7 +91,7 @@ local ok, reason = API:RegisterStepFunction("acme_reverse", {
 | `id` | string | yes | must equal the registry id, and must not collide with a built-in |
 | `name` | string | yes | human label |
 | `Expand` | function | yes | `Expand(self, resolvedStepTexts)` → array of macrotext strings. Each entry of `resolvedStepTexts` is a **full macrotext line** after variable substitution — e.g. `"/cast [combat] Kill Command"` — not a bare spell name. |
-| `OnRegister` | function | no | called once at register time, inside `pcall` |
+| `OnRegister` | function | no | called once at register time. An error in it reaches the game's error handler and never stops EMS |
 
 !!! warning "`resolvedStepTexts` holds macrotext, not spell names"
     A step is a macro line, so an entry looks like `/cast [combat] Kill Command` or

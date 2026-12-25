@@ -24,6 +24,13 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
+## EMS 2.4.28 - 2026-12-25
+
+### Changed
+
+- **An error in [`OnEnable` or `OnDisable`](../api/plugins.md), or in the [`OnRegister`](../api/registries.md) of a provider or a condition,** reaches the game's error handler with your file and line. EMS used to swallow it without a word. It still never stops EMS.
+- **[`handle:EnsureSequenceMacro(name)`](../api/authoring.md#sequence-macros)** answers with the slot of a macro that already stands for the sequence, and doesn't count that macro as your plugin's. Disabling your plugin leaves it alone.
+
 ## EMS 2.4.25 - 2026-12-04
 
 ### Added
