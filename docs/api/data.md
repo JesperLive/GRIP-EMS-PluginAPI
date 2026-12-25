@@ -237,7 +237,7 @@ end
 
 Returns the slot index of the sequence's action-bar macro, or `nil` when EMS has no macro for it. EMS finds the macro in the macro list by its body when you call this, so the index is right at that moment: deleting any character macro moves every macro after it down one slot. Read it again right before each `PickupMacro` rather than keeping it. Once the player deletes the macro by hand, this returns `nil`. It is read-only and never creates anything. To make sure a macro exists first, use the authoring-tier [`handle:EnsureSequenceMacro`](authoring.md#sequence-macros), which makes a new one when the player deleted it, then read or pick up the index.
 
-A sequence's macro is a standard WoW macro EMS maintains, so it's draggable and `PickupMacro`-able with no taint. On a bar it shows the current step and casts nothing; the player's keybind runs the sequence.
+A sequence's macro is a standard WoW macro EMS maintains, so it's draggable and `PickupMacro`-able with no taint. On a bar it shows the current step, and from EMS 2.4.30 a press casts it. [Some commands](../guides/action-bar-plugin.md#the-honest-limit) still need the player's key.
 
 ## `API:GetActiveSequence()`
 

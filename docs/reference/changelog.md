@@ -24,6 +24,14 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
+## EMS 2.4.30 - 2026-12-25
+
+### Changed
+
+- **A sequence's macro on an action bar casts its step.** That is the macro that [`handle:EnsureSequenceMacro(name)`](../api/authoring.md#sequence-macros) makes and [`API:GetSequenceMacroIndex(name)`](../api/data.md#apigetsequencemacroindexname) finds. A press casts the `/cast`, `/spell` and `/use` lines of the step and moves the sequence on. The [action-bar guide](../guides/action-bar-plugin.md#the-honest-limit) names the commands that still need the player's key. No function changed, and `API_VERSION` stays `7`.
+- **The macro has a new text.** It clicks the sequence's button with a mouse button named `Bar`, and further lines click `GRIPEMS2` to `GRIPEMS5` when a step has more than one cast. EMS rewrites the standing macros when the player logs in. If your plugin looks for the old `/click` line in the macro list, ask `GetSequenceMacroIndex` instead.
+- **An error in the `OnRegister` of a [step function](../api/registries.md#apiregisterstepfunctionid-spec)** reaches the game's error handler with your file and line, as an error in the other callbacks has since 2.4.28.
+
 ## EMS 2.4.29 - 2026-12-25
 
 ### Added

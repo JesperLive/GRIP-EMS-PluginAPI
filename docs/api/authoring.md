@@ -110,7 +110,7 @@ Add a format to the import or export pipeline. Your plugin supplies the parser o
 
 ## Sequence macros
 
-A sequence can have a real WoW macro on an action bar that shows its current step. It doesn't cast: the player's keybind runs the sequence. Your plugin makes sure that macro exists, then picks it up or places it; the read side, [`GetSequenceMacroIndex`](data.md#apigetsequencemacroindexname), gives the slot without creating anything.
+A sequence can have a real WoW macro on an action bar that shows its current step and casts it. Your plugin makes sure that macro exists, then picks it up or places it; the read side, [`GetSequenceMacroIndex`](data.md#apigetsequencemacroindexname), gives the slot without creating anything.
 
 ### `handle:EnsureSequenceMacro(name)`
 
@@ -123,7 +123,7 @@ end
 
 Creates the sequence's action-bar macro if it doesn't exist yet and returns its slot index. The sequence must be active. If EMS or the user already made a macro for it, you get that existing index back and EMS does *not* journal it — disable never deletes a macro you didn't cause. A macro your call created *is* journaled, so disabling your plugin deletes it. If the player deleted the sequence's macro by hand, the call makes a new one and journals it like any other it makes. The index is found by the macro's body when the call returns, and deleting any character macro moves the macros after it down one slot, so call again right before each `PickupMacro`. You get `false` plus a reason in combat, when the macro slot pool is full, for an unknown sequence, or for a sequence with no button, because another sequence or frame uses its button name.
 
-On a bar button the macro shows the step and casts nothing, because the game runs no button's macro text from inside a macro that is running. The [action-bar plugin guide](../guides/action-bar-plugin.md#the-honest-limit) has the details.
+A press of the macro casts the step's `/cast`, `/spell` and `/use` lines. A few commands, `/castsequence` among them, run by the player's key only; the [action-bar plugin guide](../guides/action-bar-plugin.md#the-honest-limit) lists them. Up to EMS 2.4.29 the macro moved the step and cast nothing.
 
 ## Slash commands
 

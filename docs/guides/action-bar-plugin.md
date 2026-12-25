@@ -2,11 +2,10 @@
 
 A sequence lives behind a keybind. Some plugins want it on an action button too — assigned to an empty slot, draggable out of the EMS window, with button glow and a cooldown swipe that a plain macro can't draw. v3 adds three pieces that make this work through supported API instead of reaching into EMS internals: per-step spell data to draw chrome from, the sequence's own action-bar macro to put on a button, and a `/gems` subcommand for your plugin's controls.
 
-!!! warning "The macro on a bar shows the step. It doesn't cast"
+!!! note "From EMS 2.4.30 the macro on a bar casts"
 
-    Earlier editions of this guide called the macro a way to run a sequence from a bar. It isn't one. A press on it moves the
-    sequence to its next step and casts nothing, by mouse and by key alike. We measured that on Retail 12.1.7 and on WoW Forever
-    1.60.1 on 25 December 2026. [The honest limit](#the-honest-limit) says why.
+    A press or a click on it casts the current step and moves the sequence on. Up to EMS 2.4.29 it only moved the step. Some
+    commands still need the player's key, and [the honest limit](#the-honest-limit) names them.
 
 This guide ties them together. Feature-detect each with `GetCapabilities` — the ids are `stepdata`, `macro`, and `slash` — and gate on `RequireVersion(3)` before you use any of them.
 
@@ -16,7 +15,7 @@ if not API:RequireVersion(3) then return end  -- this EMS predates the action-ba
 
 ## Put a sequence on a button
 
-EMS already keeps a real WoW macro for a sequence. On a button it shows the icon of the current step. Make sure it exists, then pick it up — the player drops it on whatever slot they want:
+EMS already keeps a real WoW macro for a sequence. On a button it shows the icon of the current step, and a press casts that step. Make sure it exists, then pick it up. The player drops it on whatever slot they want:
 
 ```lua
 local index, reason = handle:EnsureSequenceMacro("My Rotation")
@@ -74,8 +73,12 @@ Now `/gems acme bind` runs your handler. It's journaled like everything else on 
 
 ## The honest limit
 
-EMS's generated macro clicks the sequence's secure button, and that button runs macro text. The game runs no button's macro text from inside a macro that is running. So the click arrives and the sequence moves on, but nothing is cast. This is a rule of the game, and a macro of your own that clicks the button meets it too.
+The player's key runs the whole text of a step. A macro on a bar can't, because the game runs no button's macro text from inside a macro that is running. So the macro takes another road: EMS reads the step's `/cast`, `/spell` and `/use` lines, chooses the spell or item and the target by their conditions at the press, and has its secure buttons cast them. One press takes up to five lines of a step. The Key Press and Key Release lines stand in the macro itself, as far as its 255 characters go. What they cast or target goes in only where the key runs it with every step. Beside a step that is too long for them it stays with the key.
+
+These stay with the key: `/castsequence`, `/castrandom`, `/startattack`, `/petattack`, `/targetenemy` and the other targeting commands, `/run`, and a cast at the cursor. If every step has the same one of them in the same place, that line stands in the macro and runs from the bar as well. While the macro is on a bar, EMS marks each step on the Steps tab that has a line for the key only, and its tooltip lists those lines.
+
+Let `EnsureSequenceMacro` give you the macro, and don't copy its text into a macro or a button of your own. EMS rewrites that text when the sequence changes, and a new version of EMS may write it another way.
 
 One more thing stays off-limits: setting a keybind from a plugin. Binding is taint-sensitive and is EMS's core promise, so it has no plugin write path. You read a sequence's keybind through `GetSequenceInfo`, you don't write it. The [lock list](../reference/lock-list.md) has the full boundary.
 
-So: read the steps, draw your chrome, put the macro on a bar to show where the sequence stands, and drive your plugin from a `/gems` subcommand. The casting stays with the key that the player sets in EMS.
+So: read the steps, draw your chrome, put the macro on a bar, and drive your plugin from a `/gems` subcommand. For a sequence that needs every line of its steps, tell the player to set its key in EMS.
