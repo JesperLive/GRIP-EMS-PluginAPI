@@ -108,6 +108,8 @@ handle:RegisterExportProvider({
 
 Add a format to the import or export pipeline. Your plugin supplies the parser or serializer; EMS owns the pipeline and calls yours. Both validate the spec, reject a duplicate id, and journal the registration so disable removes it. `Detect` is optional on an import provider — a quick check so EMS can route a pasted string to the right parser.
 
+When `Parse` can't read a string, raise the reason with `error("...")`. From EMS 2.4.31 the import window shows it to the player when no other format takes the string.
+
 ## Sequence macros
 
 A sequence can have a real WoW macro on an action bar that shows its current step and casts it. Your plugin makes sure that macro exists, then picks it up or places it; the read side, [`GetSequenceMacroIndex`](data.md#apigetsequencemacroindexname), gives the slot without creating anything.

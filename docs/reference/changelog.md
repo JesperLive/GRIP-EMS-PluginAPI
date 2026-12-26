@@ -24,6 +24,13 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
+## EMS 2.4.31 - 2026-12-26
+
+### Changed
+
+- **The player reads why your [import provider](../api/authoring.md) could not read a string.** Raise the reason with `error("...")` in `Parse`. When no format takes the string, the import window shows that text without your file and line. With several providers the first reason counts. Up to 2.4.30 the window said "unknown format" whatever you raised. No function changed, and `API_VERSION` stays `7`.
+- **A renamed sequence keeps its macro.** EMS used to delete the macro and make a new one, so a bar button that your plugin had filled with it went empty. The macro's name and text do change, so ask [`API:GetSequenceMacroIndex(name)`](../api/data.md#apigetsequencemacroindexname) with the new name.
+
 ## EMS 2.4.30 - 2026-12-25
 
 ### Changed
