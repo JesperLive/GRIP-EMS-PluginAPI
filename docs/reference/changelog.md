@@ -24,6 +24,17 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
+## EMS 2.5.0 - 2026-12-27
+
+### Added
+
+- **`formKeybinds` in [`API:GetSequenceInfo(name)`](../api/data.md)**: a row for each key that plays the sequence in one form only, with `key`, `form` and `formName`. Such a key isn't in `keybinds`, so a plugin that draws keys can show both.
+- **Five windows more for [`API.UI:OnWindowBuilt`](../api/ui-layout.md#windows-and-parts)**: `merge`, `debugCounts`, `iconPicker`, `collectionRemove` and `lineBuilder`. The debug window has the new part `viewBtn`.
+
+### Changed
+
+- **`API_VERSION` is now `8`.** `RequireVersion(8)` is the gate for everything above. No existing field changed.
+
 ## EMS 2.4.31 - 2026-12-26
 
 ### Changed

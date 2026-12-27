@@ -75,6 +75,7 @@ Returns a metadata snapshot for one sequence, or `nil` when no sequence by that 
 | `disabled` | boolean | whether the sequence is disabled |
 | `keybind` | string \| nil | the first key bound to the sequence, the first entry of `keybinds`, or `nil` if unbound |
 | `keybinds` | table | fresh array of every key bound to the sequence: the active loadout's keys, then the spec's, each group sorted. Empty if unbound. From EMS 2.4.22 (`API_VERSION` 5) |
+| `formKeybinds` | table | fresh array with a row for each key that plays the sequence in one form only: `{ key, form, formName }`. `form` is the spell ID of the form, or `"stealth"`, and `formName` its name in the language of the client. Empty when there is none. From EMS 2.5.0 (`API_VERSION` 8) |
 | `variableDeps` | table | fresh sorted array of variable names the sequence depends on |
 
 From EMS v2.4.21 on, the sequence's own fields in this table, `defaultVersion`, `classID`, `specID`, `author`, `description`, `help`, `helplink`, `changelog`, `talentString`, `url`, `privacyMode`, `version`, `createdAt` and `updatedAt`, hold the types it documents, because EMS checks them when a sequence is imported, registered, edited in the Source tab or loaded.

@@ -216,14 +216,19 @@ These names are part of the API. EMS won't rename or remove an id or a part whil
 | `import` | the import window | `titleBar`, `titleText`, `closeBtn`, `previewBtn`, `clearBtn` |
 | `export` | the export window | `titleBar`, `titleText`, `closeBtn` |
 | `compare` | the Sequence Comparison window | `titleBar`, `titleText`, `closeBtn` |
-| `debug` | the debug window | `titleBar`, `titleText`, `closeBtn`, `clearBtn`, `copyBtn`, `resizeGrip` |
+| `merge` | the window for an update of a sequence that the player edited, from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn` |
+| `debug` | the debug window; `viewBtn` from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn`, `clearBtn`, `copyBtn`, `viewBtn`, `resizeGrip` |
+| `debugCounts` | the counts of the debug window, from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn` |
+| `iconPicker` | the icon window, from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn`, `searchBox`, `autoBtn`, `scrollBar` |
 | `repair` | the Repair window | `titleBar`, `titleText`, `closeBtn`, `doneBtn`, `undoBtn`, `fixAllBtn`, `scrollBox`, `scrollBar` |
 | `keyConflicts` | the Keybind Conflicts window | `titleBar`, `titleText`, `closeBtn`, `refreshBtn`, `undoBtn`, `fixAllBtn`, `scrollBox`, `scrollBar` |
 | `browser` | the browser for other players' sequences | `titleBar`, `titleText`, `closeBtn` |
+| `collectionRemove` | the window that removes a collection, from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn`, `removeBtn`, `cancelBtn` |
 | `spellCache` | the spell cache viewer | `titleBar`, `titleText`, `closeBtn`, `resizeGrip` |
 | `spellPicker` | the spell picker | `titleText`, `closeBtn`, `helpBtn`, `searchBox` |
 | `conditionPicker` | the condition picker | `titleText`, `closeBtn`, `applyBtn`, `convertBtn`, `cancelBtn` |
 | `conditionBuilder` | the condition builder | `titleText`, `closeBtn`, `applyBtn`, `cancelBtn`, `addBtn` |
+| `lineBuilder` | the line builder, from EMS 2.5.0 | `titleText`, `closeBtn`, `applyBtn`, `cancelBtn`, `readyBtn` |
 | `help` | the help popover | `titleText`, `bodyText`, `closeBtn` |
 | `tour` | the tour | `titleText`, `bodyText`, `closeBtn`, `backBtn`, `skipBtn`, `nextBtn` |
 | `whatsNew` | the window with what's new | `titleText`, `closeBtn` |
