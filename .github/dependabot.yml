@@ -1,0 +1,9 @@
+version: 2
+# Dependabot does not see zensical: its version stands in a uvx command in
+# deploy-docs.yml, and Dependabot reads no version from a run: step.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
