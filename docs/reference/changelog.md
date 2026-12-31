@@ -24,6 +24,12 @@ Newest first. A release that isn't listed didn't change the API surface.
     Reading a key the API doesn't have returns `nil` rather than raising, so the
     check is safe on any build.
 
+## EMS 2.7.0 - 2026-12-31
+
+### Added
+
+- **One window more for [`API.UI:OnWindowBuilt`](../api/ui-layout.md#windows-and-parts)**: `starter`, the window with the ready sequences. Its parts are `titleBar`, `titleText` and `closeBtn`. No function changed, and `API_VERSION` stays `8`. An older EMS has no such window, so your handler never gets it there.
+
 ## EMS 2.5.0 - 2026-12-27
 
 ### Added

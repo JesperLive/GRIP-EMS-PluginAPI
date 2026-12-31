@@ -217,6 +217,7 @@ These names are part of the API. EMS won't rename or remove an id or a part whil
 | `export` | the export window | `titleBar`, `titleText`, `closeBtn` |
 | `compare` | the Sequence Comparison window | `titleBar`, `titleText`, `closeBtn` |
 | `merge` | the window for an update of a sequence that the player edited, from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn` |
+| `starter` | the window with the ready sequences, from EMS 2.7.0 | `titleBar`, `titleText`, `closeBtn` |
 | `debug` | the debug window; `viewBtn` from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn`, `clearBtn`, `copyBtn`, `viewBtn`, `resizeGrip` |
 | `debugCounts` | the counts of the debug window, from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn` |
 | `iconPicker` | the icon window, from EMS 2.5.0 | `titleBar`, `titleText`, `closeBtn`, `searchBox`, `autoBtn`, `scrollBar` |
